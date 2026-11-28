@@ -37,6 +37,11 @@ optional Caddy profile on this VM.
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_PRO` | Paid plans |
 | OAuth / Plaid keys | Only for connectors you enable |
 
+The production template uses Resend through Django Anymail. Set `RESEND_API_KEY`
+to your Resend sending key and use a `DEFAULT_FROM_EMAIL` on a sender domain
+verified in your Resend account. Publish the DNS records Resend provides before
+expecting verification, reset, or invitation messages to arrive.
+
 Generate encryption key:
 
 ```bash
@@ -234,7 +239,7 @@ New organizations start a 14-day application trial without Checkout. Paid upgrad
 
 Provide verified `NEXT_PUBLIC_LEGAL_BUSINESS_NAME`, `NEXT_PUBLIC_BUSINESS_COUNTRY`, and `NEXT_PUBLIC_SUPPORT_EMAIL` at frontend build time. These business decisions are currently pending. Policy previews show a draft notice while identity fields are absent; supplying them does not replace legal review. Finalize operator identity/address, applicable law, retention/deletion periods, subprocessor disclosures, and any necessary processing/transfer terms before publication. Verify all advertised mailboxes.
 
-Social provider redirect URIs are `/social/complete/google-oauth2/` and `/social/complete/microsoft-graph/` on the API origin. The configured sign-in flow returns through `/social/finish/`, then exchanges a browser-bound one-use code at `/api/v1/auth/social/exchange/`. Do not put access/refresh tokens in redirect URLs. Existing password accounts are not automatically linked by matching email. MFA accounts use password plus authenticator sign-in. New social accounts review agreements and create a workspace explicitly; domain names never grant organization membership.
+Google and Microsoft social sign-in redirect URIs are `/social/complete/google-oauth2/` and `/social/complete/microsoft-graph/` on the API origin. Google Workspace and Microsoft 365 integrations instead use frontend callbacks at `/integrations/google/callback` and `/integrations/microsoft/callback`. The configured sign-in flow returns through `/social/finish/`, then exchanges a browser-bound one-use code at `/api/v1/auth/social/exchange/`. Do not put access/refresh tokens in redirect URLs. Existing password accounts are not automatically linked by matching email. MFA accounts use password plus authenticator sign-in. New social accounts review agreements and create a workspace explicitly; domain names never grant organization membership.
 
 The Inter variable font is bundled with its OFL license so production builds do not fetch Google Fonts. Keep staging `NEXT_PUBLIC_INDEXABLE=false`; public indexing requires a deliberate production rebuild. Private/auth routes remain noindex.
 

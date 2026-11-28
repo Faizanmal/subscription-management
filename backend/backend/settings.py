@@ -371,11 +371,14 @@ ANYMAIL = {
     'SENDGRID_API_KEY': os.getenv('SENDGRID_API_KEY', ''),
     'MAILGUN_API_KEY': os.getenv('MAILGUN_API_KEY', ''),
     'MAILGUN_SENDER_DOMAIN': os.getenv('MAILGUN_SENDER_DOMAIN', ''),
+    'RESEND_API_KEY': os.getenv('RESEND_API_KEY', ''),
 }
 if os.getenv('ANYMAIL_ESP', '').lower() == 'sendgrid' and ANYMAIL['SENDGRID_API_KEY']:
     EMAIL_BACKEND = 'anymail.backends.sendgrid.EmailBackend'
 elif os.getenv('ANYMAIL_ESP', '').lower() == 'mailgun' and ANYMAIL['MAILGUN_API_KEY']:
     EMAIL_BACKEND = 'anymail.backends.mailgun.EmailBackend'
+elif os.getenv('ANYMAIL_ESP', '').lower() == 'resend' and ANYMAIL['RESEND_API_KEY']:
+    EMAIL_BACKEND = 'anymail.backends.resend.EmailBackend'
 
 # Sentry (optional) — ignore empty / placeholder DSNs (e.g. blank scheme)
 SENTRY_DSN = (os.getenv('SENTRY_DSN', '') or '').strip()
@@ -484,7 +487,7 @@ if not DEBUG and not TESTING:
         import warnings
         warnings.warn(
             'EMAIL_BACKEND is still console in production. '
-            'Set ANYMAIL_ESP=sendgrid|mailgun or EMAIL_BACKEND to an SMTP backend.',
+            'Set ANYMAIL_ESP=resend|sendgrid|mailgun with its API key, or configure SMTP.',
             RuntimeWarning,
             stacklevel=1,
         )
