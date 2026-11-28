@@ -12,6 +12,7 @@ import type {
   Organization,
   Subscription,
   Recommendation,
+  SavingsConfirmation,
   Notification,
   Integration,
   DashboardStats,
@@ -447,7 +448,7 @@ interface RecommendationsState {
   fetchQuickWins: () => Promise<void>;
   approveRecommendation: (id: string) => Promise<void>;
   dismissRecommendation: (id: string, reason?: string) => Promise<void>;
-  implementRecommendation: (id: string) => Promise<void>;
+  implementRecommendation: (id: string, data: SavingsConfirmation) => Promise<void>;
   generateRecommendations: () => Promise<void>;
 }
 
@@ -523,8 +524,8 @@ export const useRecommendationsStore = create<RecommendationsState>()(
       });
     },
 
-    implementRecommendation: async (id) => {
-      const recommendation = await recommendationsApi.implement(id);
+    implementRecommendation: async (id, data) => {
+      const recommendation = await recommendationsApi.implement(id, data);
       set((state) => {
         const index = state.recommendations.findIndex((r) => r.id === id);
         if (index !== -1) {

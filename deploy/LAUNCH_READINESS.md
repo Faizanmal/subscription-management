@@ -8,6 +8,13 @@ authentication, billing, deployment configuration, and public presentation. Trac
 current completion and remaining hosted release gates in `../.cache-dev.md`.
 This update does not certify a public deployment.
 
+Compose follow-up: production is now the root `docker-compose.yml`, so `docker compose`
+uses the production stack and Caddy HTTPS proxy by default, with configuration read
+from the root `.env`. Local development uses `docker-compose.dev.yml`.
+The frontend production API and WebSocket build URLs are required rather than defaulting
+to localhost. The historical finding below about the default Compose/CI path is resolved;
+hosted release checks in this document still require staging evidence.
+
 This review covers the local repository and available configuration. No public deployment URL was supplied. It is not a certification of a deployed system or a legal review.
 
 ## Blockers
@@ -17,7 +24,7 @@ This review covers the local repository and available configuration. No public d
 3. **Homepage links are broken.** `/demo`, `/about`, `/blog`, and `/careers` have links but no matching app routes. Replace them with implemented destinations or create the pages. Both demo calls to action need a real destination.
 4. **Marketing needs substantiation.** The homepage presents customer names, testimonials, and average savings/utilization figures without evidence in this repository. Confirm these are authorized and supported, or remove them. It advertises Teams and accounting connectors while the README identifies those as future work. Align public promises with enabled, verified features.
 5. **HTTPS proxy handling needs verification.** Production settings enable `SECURE_SSL_REDIRECT`, but no trusted proxy SSL setting is present and Daphne is started without explicit proxy-header handling. With TLS terminated at a reverse proxy and HTTP forwarded to Django, this can produce redirect loops. Configure the actual trusted proxy boundary and test HTTPS requests, authentication, and WebSockets through it.
-6. **The default Compose/CI path is incomplete.** `docker compose config --quiet` fails without a root-level `ENCRYPTION_KEY`. The Compose CI job does not provide it, and the README's quick start omits that prerequisite. Supply a generated ephemeral key in CI and document local setup. Production Compose syntax validation with its env file passed.
+6. **(Resolved locally; not yet deployment evidence.) Compose config now defaults to production and CI validates it with the example environment.** Production still needs a correctly configured root `.env` and real hostnames and secrets.
 
 ## Fix made in this review
 

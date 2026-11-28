@@ -280,7 +280,7 @@ export interface RedundancyGroup {
 export interface Recommendation {
   id: string;
   subscription_id: string;
-  subscription?: Subscription;
+  subscription?: Subscription | Pick<Subscription, 'id' | 'name'>;
   type: RecommendationType;
   title: string;
   description: string;

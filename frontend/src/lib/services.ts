@@ -411,12 +411,16 @@ export const redundancyApi = {
 // ==================== Recommendations API ====================
 
 function normalizeRecommendation(raw: Recommendation): Recommendation {
-  const dto = raw as Recommendation & { subscription_name?: string; subscription: Subscription | string; reviewed_at?: string };
+  const dto = raw as Omit<Recommendation, 'subscription'> & {
+    subscription_name?: string;
+    subscription?: Subscription | string;
+    reviewed_at?: string;
+  };
   const status = String(raw.status);
   const period = raw.savings_period || 'annual';
   return {
     ...raw,
-    subscription: typeof dto.subscription === 'string' ? { id: dto.subscription, name: dto.subscription_name || '' } as Subscription : dto.subscription,
+    subscription: typeof dto.subscription === 'string' ? { id: dto.subscription, name: dto.subscription_name || '' } : dto.subscription,
     status: (status === 'completed' ? 'implemented' : status === 'rejected' ? 'dismissed' : status) as Recommendation['status'],
     estimated_savings: Number(raw.estimated_savings || 0),
     potential_savings: Number(raw.estimated_savings || 0) * (period === 'monthly' ? 12 : period === 'quarterly' ? 4 : 1),

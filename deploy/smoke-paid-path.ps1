@@ -1,7 +1,7 @@
 ﻿# Smoke the Phase 3 paid-customer path against a running local stack.
 # Prerequisites:
-#   - docker compose -f docker-compose.prod.yml --env-file backend/.env.prod up -d
-#   - Real Stripe test keys in backend/.env.prod (not bare sk_test_ / price_ prefixes)
+#   - docker compose up -d
+#   - Real Stripe test keys in the root .env (not bare sk_test_ / price_ prefixes)
 #   - Optional: stripe listen --forward-to localhost:8000/api/v1/auth/billing/webhook/
 #
 # Usage (repo root):
@@ -74,7 +74,7 @@ try {
   Write-Host "  - GET $api/auth/billing/  (Authorization: Bearer <token>)"
 } catch {
   Write-Host "   FAIL checkout: $($_.Exception.Message)" -ForegroundColor Yellow
-  Write-Host "   Fill STRIPE_SECRET_KEY + STRIPE_PRICE_PRO in backend/.env.prod, recreate backend, retry."
+  Write-Host "   Fill STRIPE_SECRET_KEY + STRIPE_PRICE_PRO in the root .env, recreate backend, retry."
   exit 2
 }
 

@@ -30,14 +30,24 @@ export default function ClosurePage() {
     finally { setLoading(false); }
   }, []);
   useEffect(() => {
-    void load(); void fetchOrganization();
+    let active = true;
+    void closureApi.list()
+      .then(requests => { if (active) setRequests(requests); })
+      .catch(err => { if (active) setError(apiErrorMessage(err, 'Could not load requests. Retry below.')); })
+      .finally(() => { if (active) setLoading(false); });
+    void fetchOrganization();
     const params = new URLSearchParams(window.location.search);
     const id = params.get('request'), token = params.get('token');
+    let proofTimer: number | undefined;
     if (id && token) {
-      setProof({ id, token });
+      proofTimer = window.setTimeout(() => setProof({ id, token }), 0);
       window.history.replaceState(null, '', window.location.pathname);
     }
-  }, [load, fetchOrganization]);
+    return () => {
+      active = false;
+      if (proofTimer !== undefined) window.clearTimeout(proofTimer);
+    };
+  }, [fetchOrganization]);
   const act = async (action: () => Promise<unknown>, success: string) => {
     setBusy(true); setError(''); setMessage('');
     try { await action(); setMessage(success); await load(); }
@@ -65,7 +75,7 @@ export default function ClosurePage() {
         <Button variant="destructive" type="submit" disabled={busy || loading || confirmation !== expected || !organization}>Request closure</Button>
       </form>
     </CardContent></Card>
-    <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Your requests</h2><Button variant="outline" disabled={busy} onClick={() => { setError(''); void load(); }}>Refresh</Button></div>
+    <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Your requests</h2><Button variant="outline" disabled={busy} onClick={() => { setError(''); setLoading(true); void load(); }}>Refresh</Button></div>
     {loading ? <p role="status">Loading requests…</p> : requests.length === 0 ? <p>No closure requests.</p> : requests.map(request => <Card key={request.id}><CardHeader><CardTitle className="text-base">{request.scope === 'workspace' ? 'Workspace' : 'Account'} closure</CardTitle><CardDescription>{request.id}</CardDescription></CardHeader><CardContent className="space-y-3">
       <p>Status: <strong>{request.status.replaceAll('_', ' ')}</strong></p>
       {request.eligible_at && <p className="text-sm">Eligible for operator review: {new Date(request.eligible_at).toLocaleString()}</p>}

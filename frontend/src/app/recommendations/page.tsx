@@ -4,6 +4,7 @@ import { FormMessage } from '@/components/form-message';
 import { useEffect, useState } from 'react';
 import { DashboardLayout } from '@/components/layouts/dashboard-layout';
 import { useRecommendationsStore } from '@/lib/stores';
+import { ConfirmSavings } from '@/components/confirm-savings';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -82,12 +83,10 @@ function RecommendationCard({
   recommendation,
   onApprove,
   onDismiss,
-  onImplement,
 }: {
   recommendation: Recommendation;
   onApprove: () => void;
   onDismiss: () => void;
-  onImplement: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [showApproveDialog, setShowApproveDialog] = useState(false);
@@ -218,10 +217,7 @@ function RecommendationCard({
 
         {recommendation.status === 'approved' && (
           <div className="flex items-center gap-2 pt-2">
-            <Button size="sm" onClick={onImplement} className="flex-1">
-              <Zap className="h-4 w-4 mr-2" />
-              Mark as Implemented
-            </Button>
+            <ConfirmSavings recommendation={recommendation} />
           </div>
         )}
 
@@ -288,7 +284,6 @@ export default function RecommendationsPage() {
     fetchQuickWins,
     approveRecommendation,
     dismissRecommendation,
-    implementRecommendation,
     generateRecommendations,
   } = useRecommendationsStore();
 
@@ -544,7 +539,6 @@ export default function RecommendationsPage() {
                   recommendation={rec}
                   onApprove={() => approveRecommendation(rec.id)}
                   onDismiss={() => dismissRecommendation(rec.id)}
-                  onImplement={() => implementRecommendation(rec.id)}
                 />
               ))
             )}
@@ -566,7 +560,6 @@ export default function RecommendationsPage() {
                   recommendation={rec}
                   onApprove={() => approveRecommendation(rec.id)}
                   onDismiss={() => dismissRecommendation(rec.id)}
-                  onImplement={() => implementRecommendation(rec.id)}
                 />
               ))
             )}
@@ -588,7 +581,6 @@ export default function RecommendationsPage() {
                   recommendation={rec}
                   onApprove={() => approveRecommendation(rec.id)}
                   onDismiss={() => dismissRecommendation(rec.id)}
-                  onImplement={() => implementRecommendation(rec.id)}
                 />
               ))
             )}
@@ -610,7 +602,6 @@ export default function RecommendationsPage() {
                   recommendation={rec}
                   onApprove={() => approveRecommendation(rec.id)}
                   onDismiss={() => dismissRecommendation(rec.id)}
-                  onImplement={() => implementRecommendation(rec.id)}
                 />
               ))
             )}

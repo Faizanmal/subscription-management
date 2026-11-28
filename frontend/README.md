@@ -18,7 +18,7 @@ This Next.js application provides the user interface for managing subscriptions,
 
 ## Docker
 
-From the repo root: `docker compose up --build`. The UI is at http://localhost:3000.
+For local Docker development, run `docker compose -f docker-compose.dev.yml up --build` from the repo root. The default `docker-compose.yml` is production; see the [main README](../README.md) and [deployment runbook](../deploy/RUNBOOK.md).
 
 ## Getting Started
 

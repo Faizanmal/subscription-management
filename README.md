@@ -9,11 +9,11 @@ SaaS app for discovering, tracking, and cutting wasted software subscriptions. D
 - **Data:** PostgreSQL in Docker / production, SQLite for local tests
 - **Queue/cache:** Redis
 
-## Quick start with Docker
+## Local development with Docker
 
 ```bash
 python deploy/bootstrap_env.py
-docker compose up --build
+docker compose -f docker-compose.dev.yml up --build
 ```
 
 The bootstrap creates gitignored local environment files and the root `.env`
@@ -27,6 +27,16 @@ checks only and must be configured for HTTPS before a public deployment.
 Then open [http://localhost:3000](http://localhost:3000). API: [http://localhost:8000/api/docs/](http://localhost:8000/api/docs/). Health: [http://localhost:8000/api/v1/health/](http://localhost:8000/api/v1/health/).
 
 Copy `backend/.env.example` to `backend/.env` if you want OAuth, Stripe, or Plaid keys. Compose already sets database and Redis URLs.
+
+## Production deployment with Docker Compose
+
+The root `docker-compose.yml` is the production stack. Copy `backend/.env.prod.example` to the root `.env`, then set its production secrets, hostnames, and public URLs. The root `.env` is gitignored and supplies Compose and service settings. On a VPS that already runs Nginx, keep Nginx and proxy the app/API hostnames to `127.0.0.1:3000` and `127.0.0.1:8000`. Start the app with:
+
+```bash
+docker compose up -d --build
+```
+
+See [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md) for DNS, Nginx/TLS, database, backups, and release checks. Caddy is optional (`--profile edge`) and only for hosts where ports 80 and 443 are free. The local development stack is `docker-compose.dev.yml` and must be selected explicitly.
 
 ## Local development (no Docker)
 

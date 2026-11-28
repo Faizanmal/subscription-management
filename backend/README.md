@@ -19,7 +19,7 @@ This Django application provides the REST API for managing subscriptions, user a
 
 ## Docker
 
-From the repo root: `docker compose up --build`. See the [main README](../README.md) for ports and environment variables.
+For local Docker development, run `docker compose -f docker-compose.dev.yml up --build` from the repo root. The default `docker-compose.yml` is production; see the [main README](../README.md) and [deployment runbook](../deploy/RUNBOOK.md).
 
 ## Getting Started
 

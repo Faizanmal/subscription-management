@@ -7,7 +7,20 @@
   - `503` — database check failed (do not route traffic)
 - Uptime monitor should hit the public API health URL every 1–5 minutes.
 
-## Required production secrets (`backend/.env.prod`)
+## Required production settings (root `.env`)
+
+Copy `backend/.env.prod.example` to `.env` in the project root and fill in real
+production values. Compose reads this file automatically; do not pass an
+`--env-file` flag. Keep the root `.env` private and never commit it.
+
+For this deployment, the app hostname is `subscriptions.faizanmalik.me` and the
+API hostname is `subscriptions-api.faizanmalik.me`. Create DNS A records for
+both names pointing to the VPS public IPv4 address (and AAAA records only if
+the VPS has working public IPv6). Allow inbound TCP ports 80 and 443. The
+production environment template already contains these hostnames; review them
+before first start. Since the Vultr VM already runs Nginx on ports 80 and 443,
+keep that Nginx instance and use the host-Nginx setup below. Do not start the
+optional Caddy profile on this VM.
 
 | Variable | Notes |
 |----------|--------|
@@ -32,15 +45,15 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 
 ## Deploy shape
 
-1. Managed Postgres + Redis (or `docker-compose.prod.yml` for a single VM).
+1. Managed Postgres + Redis (or the root `docker-compose.yml` production stack for a single VM).
 2. Processes: `backend` (Daphne/ASGI), `celery` worker, `celery-beat`, `frontend` (Next standalone).
 3. TLS terminator in front (Caddy/nginx/Cloudflare). Never expose Postgres publicly.
 4. Off-box database backups (provider snapshots or `pg_dump` to object storage). App-level Backups UI is not a substitute for DB backups.
 
 ## Staging launch checklist
 
-1. Copy `backend/.env.prod.example` → `backend/.env.prod` and fill secrets.
-2. `docker compose -f docker-compose.prod.yml --env-file backend/.env.prod up -d --build`
+1. Copy `backend/.env.prod.example` → root `.env` and fill secrets and hostnames.
+2. `docker compose up -d --build`
 3. Inside API container (or with env loaded): `python manage.py migrate` then `python manage.py check_launch_ready --strict --require-billing --require-connector google` (select only the connectors you will offer)
 4. Point uptime monitor at `https://<api>/api/v1/health/`
 5. Register Stripe **test** webhook → `https://<api>/api/v1/auth/billing/webhook/`
@@ -79,13 +92,44 @@ role changes automatically.
 ## TLS and container startup
 
 Set `APP_HOST`, `API_HOST`, `FRONTEND_URL`, exact allowed hosts and CORS/CSRF origins,
-and `NEXT_PUBLIC_APP_URL` to your real hostnames. Enable `DJANGO_TRUST_PROXY=True`
-only behind the provided Caddy proxy (or an equivalent proxy that overwrites
-forwarded headers and prevents direct upstream access). For Caddy:
+and `NEXT_PUBLIC_APP_URL` to your real hostnames. The app ports bind only to
+127.0.0.1. Enable `DJANGO_TRUST_PROXY=True` only when the proxy overwrites forwarded
+headers and direct upstream access is blocked. For this VM, add locations to the
+existing Nginx HTTPS virtual hosts, preserving its current certificates and other sites:
 
-```bash
-docker compose -f docker-compose.prod.yml --env-file backend/.env.prod --profile edge up -d --build
+```nginx
+# App HTTPS server block: server_name subscriptions.faizanmalik.me;
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# API HTTPS server block: server_name subscriptions-api.faizanmalik.me;
+location /ws/ {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
 ```
+
+Validate edits with `nginx -t` before reloading. Do not publish app container
+ports directly; Compose already binds them to loopback.
 
 API/frontend host ports bind to loopback. PostgreSQL and Redis have no production
 host ports. The API applies migrations once at startup; workers/beat/frontend wait
@@ -136,19 +180,20 @@ Rollback: redeploy previous image tags; avoid reverse migrations. Prefer forward
 
 If Beat reports `django_celery_beat_crontabschedule.timezone does not exist`,
 stop background processes and apply migrations using the rebuilt backend image.
-For the default development Compose file:
+For the local development Compose file (`docker-compose.dev.yml`):
 
 ```sh
-docker compose stop celery celery-beat
-docker compose build backend celery celery-beat
-docker compose run --rm backend python manage.py migrate --noinput
-docker compose run --rm backend python manage.py showmigrations django_celery_beat
-docker compose up -d backend celery celery-beat
-docker compose logs --tail=80 backend celery-beat
+docker compose -f docker-compose.dev.yml stop celery celery-beat
+docker compose -f docker-compose.dev.yml build backend celery celery-beat
+docker compose -f docker-compose.dev.yml run --rm backend python manage.py migrate --noinput
+docker compose -f docker-compose.dev.yml run --rm backend python manage.py showmigrations django_celery_beat
+docker compose -f docker-compose.dev.yml up -d backend celery celery-beat
+docker compose -f docker-compose.dev.yml logs --tail=80 backend celery-beat
 ```
 
-For production, add `-f docker-compose.prod.yml --env-file backend/.env.prod`
-to each `docker compose` command. The development stack now waits for backend
+For production, use the root `.env`; Compose reads it automatically. The root
+Compose file is production; use `-f docker-compose.dev.yml` for local development.
+The development stack now waits for backend
 health before starting background processes; the backend migrates before serving
 health checks. Celery also rejects startup when migrations remain pending.
 If migrations are all marked applied and the column is still missing, migration
@@ -157,7 +202,7 @@ do not fake migrations or delete database volumes.
 
 ### Registration agreements fail to load in Codespaces
 
-The default Compose frontend uses same-origin `/api/v1` and `/ws` URLs and
+The development Compose frontend uses same-origin `/api/v1` and `/ws` URLs and
 forwards them internally to `http://backend:8000`. Browser requests therefore use
 the forwarded frontend HTTPS address instead of the browser machine's localhost.
 Only the frontend port needs forwarding; do not expose PostgreSQL or Redis.
@@ -166,7 +211,7 @@ Codespace as well:
 
 ```sh
 export FRONTEND_URL="https://${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
-docker compose up -d --build backend celery celery-beat frontend
+docker compose -f docker-compose.dev.yml up -d --build backend celery celery-beat frontend
 ```
 
 Check `/api/v1/auth/policies/` on the forwarded port 3000 URL: it should return
