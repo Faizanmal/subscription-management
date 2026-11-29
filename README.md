@@ -109,7 +109,7 @@ npm run lint
 | `REDIS_URL` / `CELERY_BROKER_URL` | backend | Cache, Channels, Celery |
 | `FRONTEND_URL` | backend | Invite, reset, and OAuth redirect origin |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | backend | Google Workspace + login |
-| `RESEND_API_KEY` with `ANYMAIL_ESP=resend` | backend | Verification, invite, and password reset email |
+| `RESEND_API_KEY` | backend | Resend delivery for verification, invite, and password reset email (default provider) |
 | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | backend | Microsoft 365 + login |
 | `PLAID_CLIENT_ID` / `PLAID_SECRET` | backend | Bank feeds |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_PRO` | backend | Billing |

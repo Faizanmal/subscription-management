@@ -356,7 +356,8 @@ ENCRYPTION_KEY = os.getenv('ENCRYPTION_KEY', '')
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000')
 
 # Email configuration
-# Prefer Anymail when ANYMAIL_BACKEND / ESP credentials are set; else Django SMTP/console.
+# Resend is the default provider. Local development can still use the console backend
+# when no API key is configured; production readiness checks reject that setup.
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 PASSWORD_RESET_TIMEOUT = 3600
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
@@ -373,11 +374,12 @@ ANYMAIL = {
     'MAILGUN_SENDER_DOMAIN': os.getenv('MAILGUN_SENDER_DOMAIN', ''),
     'RESEND_API_KEY': os.getenv('RESEND_API_KEY', ''),
 }
-if os.getenv('ANYMAIL_ESP', '').lower() == 'sendgrid' and ANYMAIL['SENDGRID_API_KEY']:
+ANYMAIL_ESP = os.getenv('ANYMAIL_ESP', 'resend').strip().lower()
+if ANYMAIL_ESP == 'sendgrid' and ANYMAIL['SENDGRID_API_KEY']:
     EMAIL_BACKEND = 'anymail.backends.sendgrid.EmailBackend'
-elif os.getenv('ANYMAIL_ESP', '').lower() == 'mailgun' and ANYMAIL['MAILGUN_API_KEY']:
+elif ANYMAIL_ESP == 'mailgun' and ANYMAIL['MAILGUN_API_KEY']:
     EMAIL_BACKEND = 'anymail.backends.mailgun.EmailBackend'
-elif os.getenv('ANYMAIL_ESP', '').lower() == 'resend' and ANYMAIL['RESEND_API_KEY']:
+elif ANYMAIL_ESP == 'resend' and ANYMAIL['RESEND_API_KEY']:
     EMAIL_BACKEND = 'anymail.backends.resend.EmailBackend'
 
 # Sentry (optional) — ignore empty / placeholder DSNs (e.g. blank scheme)

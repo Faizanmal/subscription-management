@@ -77,6 +77,9 @@ class Command(BaseCommand):
         check(not getattr(settings, 'CELERY_TASK_ALWAYS_EAGER', False), 'Background jobs use real workers')
         backend = settings.EMAIL_BACKEND
         check(not any(part in backend for part in ('console.', 'locmem.', 'dummy.', 'filebased.')), 'Email uses a delivery backend')
+        if getattr(settings, 'ANYMAIL_ESP', '') == 'resend':
+            check(complete(settings.ANYMAIL.get('RESEND_API_KEY', '')), 'Resend API key is configured')
+            check(backend == 'anymail.backends.resend.EmailBackend', 'Email delivery uses Resend')
         if backend == 'django.core.mail.backends.smtp.EmailBackend':
             check(complete(settings.EMAIL_HOST) and settings.EMAIL_HOST != 'localhost', 'SMTP host is configured')
             check(not settings.EMAIL_HOST_USER or complete(settings.EMAIL_HOST_PASSWORD), 'SMTP authentication is complete')

@@ -46,6 +46,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY for production}
+      ANYMAIL_ESP: resend
+      RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY for production email}
     depends_on:
       db:
         condition: service_healthy
@@ -82,6 +84,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY for production}
+      ANYMAIL_ESP: resend
+      RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY for production email}
     depends_on:
       db:
         condition: service_healthy
@@ -102,6 +106,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY for production}
+      ANYMAIL_ESP: resend
+      RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY for production email}
     depends_on:
       redis:
         condition: service_healthy
