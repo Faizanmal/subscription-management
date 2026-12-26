@@ -1,7 +1,7 @@
 # Production-oriented compose blueprint.
 # Copy to a secure host, set env files, and put TLS in front (Caddy/nginx/Traefik).
 #
-# Copy backend/.env.prod.example to the root .env and configure it for this host.
+# Copy .env.example to the root .env and configure it for this host.
 # The root .env is read by Compose for interpolation and passed to the services.
 #
 # Minimal start:

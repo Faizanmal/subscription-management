@@ -94,5 +94,5 @@ jobs:
         run: |
           export ENCRYPTION_KEY=$(openssl rand -base64 32 | tr '+/' '-_')
           docker compose -f docker-compose.dev.yml config --quiet
-          cp backend/.env.prod.example .env
+          cp .env.example .env
           docker compose config --quiet

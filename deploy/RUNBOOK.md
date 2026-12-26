@@ -9,7 +9,7 @@
 
 ## Required production settings (root `.env`)
 
-Copy `backend/.env.prod.example` to `.env` in the project root and fill in real
+Copy `.env.example` to `.env` in the project root and fill in real
 production values. Compose reads this file automatically; do not pass an
 `--env-file` flag. Keep the root `.env` private and never commit it.
 
@@ -57,7 +57,7 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 
 ## Staging launch checklist
 
-1. Copy `backend/.env.prod.example` → root `.env` and fill secrets and hostnames.
+1. Copy `.env.example` → root `.env` and fill secrets and hostnames.
 2. `docker compose up -d --build`
 3. Inside API container (or with env loaded): `python manage.py migrate` then `python manage.py check_launch_ready --strict --require-billing --require-connector google` (select only the connectors you will offer)
 4. Point uptime monitor at `https://<api>/api/v1/health/`

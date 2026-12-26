@@ -36,7 +36,7 @@ def bootstrap(root):
     ensure_key(local, key)
     ensure_key(compose, key)
     if not production.exists():
-        text = (backend / '.env.prod.example').read_text(encoding='utf-8-sig')
+        text = (root / '.env.example').read_text(encoding='utf-8-sig')
         pgpass = secrets.token_urlsafe(24)
         replacements = {
             'DJANGO_SECRET_KEY': secrets.token_urlsafe(48),

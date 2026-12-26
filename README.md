@@ -30,7 +30,7 @@ Copy `backend/.env.example` to `backend/.env` if you want OAuth, Stripe, or Plai
 
 ## Production deployment with Docker Compose
 
-The root `docker-compose.yml` is the production stack. Copy `backend/.env.prod.example` to the root `.env`, then set its production secrets, hostnames, and public URLs. The root `.env` is gitignored and supplies Compose and service settings. On a VPS that already runs Nginx, keep Nginx and proxy the app/API hostnames to `127.0.0.1:3000` and `127.0.0.1:8000`. Start the app with:
+The root `docker-compose.yml` is the production stack. Copy `.env.example` to the root `.env`, then set its production secrets, hostnames, and public URLs. The root `.env` is gitignored and supplies Compose and service settings. On a VPS that already runs Nginx, keep Nginx and proxy the app/API hostnames to `127.0.0.1:3000` and `127.0.0.1:8000`. Start the app with:
 
 ```bash
 docker compose up -d --build

@@ -12,7 +12,7 @@ class BootstrapTests(unittest.TestCase):
             (root / 'backend').mkdir()
             (root / 'frontend').mkdir()
             (root / 'backend/.env.example').write_text('ENCRYPTION_KEY=\n', encoding='utf-8')
-            (root / 'backend/.env.prod.example').write_text('ENCRYPTION_KEY=\nPOSTGRES_PASSWORD=replace\n', encoding='utf-8')
+            (root / '.env.example').write_text('ENCRYPTION_KEY=\nPOSTGRES_PASSWORD=replace\n', encoding='utf-8')
             (root / 'frontend/.env.example').write_text('NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1\n', encoding='utf-8')
             bootstrap(root)
             paths = [root / name for name in ('.env', 'backend/.env', 'backend/.env.prod', 'frontend/.env.local')]
